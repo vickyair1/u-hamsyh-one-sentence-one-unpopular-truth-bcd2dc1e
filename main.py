@@ -1,45 +1,59 @@
 #!/usr/bin/env python3
-"""One Sentence, One Unpopular Truth — entry program.
+"""Entry program for the make.fun one-sentence bounty.
 
-Writes the entry's single sentence to /output/entry.txt
-(overridable via MAKEFUN_OUTPUT_DIR for local tests).
+Emits the contest sentence into entry.txt inside the output folder
+(the MAKEFUN_OUTPUT_DIR environment variable, falling back to /output).
 """
 
 import os
 
-LINE = "You don't call your parents from the sofa; you call from the car, where the road ends the call so you never have to."
+SENTENCE = "You round prices down and your pay up, then call the gap a budget."
 
 
-def validate(line: str) -> None:
-    # Sealed gate: UTF-8 text of 1 to 200 characters, not only white space.
-    assert 1 <= len(line) <= 200, f"length {len(line)} outside 1..200"
-    assert line.strip(), "line is only white space"
-    line.encode("utf-8")  # must be UTF-8 encodable
-    # Brief discipline: exactly one sentence, one clean line.
-    assert "\n" not in line and "\r" not in line, "line must be a single line"
-    assert line == line.strip(), "no edge padding"
-    assert line.count(".") == 1 and line.endswith("."), "exactly one sentence"
-    assert not any(c in line for c in "!?"), "no second sentence terminator"
-    assert ";" not in line[:-1] or line.count(";") == 1, "single clause hinge"
-    # Content anchors: the sofa/car contrast opens, the admission closes.
-    assert line.startswith("You don't call your parents from the sofa;")
-    assert line.endswith("so you never have to.")
-    assert "from the car, where the road ends the call" in line
+def sentence_problems(text: str) -> list:
+    problems = []
+    if not 1 <= len(text) <= 200:
+        problems.append("character count outside the 1..200 window")
+    if not text.strip():
+        problems.append("nothing but whitespace")
+    if text != text.strip():
+        problems.append("padding at an edge")
+    if "\n" in text or "\r" in text:
+        problems.append("spans more than one line")
+    if text.count(".") != 1 or not text.endswith("."):
+        problems.append("not exactly one sentence")
+    if any(mark in text for mark in "!?;"):
+        problems.append("carries a second sentence mark")
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        problems.append("cannot be encoded as UTF-8")
+    return problems
 
 
-def main() -> None:
-    validate(LINE)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(LINE)
-    # Byte-exact readback: what was written is the line, nothing more.
-    with open(path, "rb") as f:
-        written = f.read()
-    assert written == LINE.encode("utf-8"), "written bytes differ from the line"
-    assert len(written) == 116, "byte count drifted"
+def emit(text: str) -> str:
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(folder, exist_ok=True)
+    target = os.path.join(folder, "entry.txt")
+    with open(target, "wb") as handle:
+        handle.write(text.encode("utf-8"))
+    return target
+
+
+def run() -> None:
+    problems = sentence_problems(SENTENCE)
+    if problems:
+        raise SystemExit("entry refused: " + "; ".join(problems))
+    # Anchors: both roundings up front, the naming of the gap at the end.
+    assert SENTENCE.startswith("You round prices down")
+    assert "your pay up" in SENTENCE
+    assert SENTENCE.endswith("call the gap a budget.")
+    target = emit(SENTENCE)
+    with open(target, "rb") as handle:
+        landed = handle.read()
+    assert landed == SENTENCE.encode("utf-8"), "bytes on disk drifted"
+    assert len(landed) == 66, "expected 66 bytes, no trailing newline"
 
 
 if __name__ == "__main__":
-    main()
+    run()

@@ -4,25 +4,25 @@
 
 # One Sentence, One Unpopular Truth
 
-An entry for [make.fun's "One Sentence, One Unpopular Truth" bounty](https://make.fun/bounty/u-hamsyh-one-sentence-one-unpopular-truth-bcd2dc1e): one brutally honest sentence about everyday life that people quietly agree with, judged pairwise on how honest, how recognisable, and how well said it is. The highest ranked line takes the pool.
+Built for the [make.fun bounty of the same name](https://make.fun/bounty/u-hamsyh-one-sentence-one-unpopular-truth-bcd2dc1e), where entries face off pairwise and the sharper, truer single sentence climbs. One sentence is the whole entry — nothing else to hide behind.
 
-## The line
+## The sentence
 
-> You don't call your parents from the sofa; you call from the car, where the road ends the call so you never have to.
+> You round prices down and your pay up, then call the gap a budget.
 
-116 characters, one sentence. The sofa/car contrast names the exact ritual — the parent call timed to a drive — and the close lands the part nobody says aloud: the road is there so you never have to be the one who ends it. No meetings, no phone-checking, no inbox: a quiet admission about rationing love by commute, in plain words that survive being repeated from memory.
+Sixty-six characters. Watch the trick it names: a price tag shrinks toward comfort, a salary grows toward pride, and the space between those two small lies gets baptised with a responsible-sounding word. People confess to overspending; almost nobody confesses to editing both sides of the ledger before calling the result a plan. That double edit is the sting, and the whole line fits in one breath, so it survives being quoted from memory.
 
-## How it works
+## Running it
 
-`main.py` (Python standard library only, deterministic) writes exactly that one line to `/output/entry.txt` — no trailing newline. It asserts the sealed gate first: 1–200 characters, UTF-8, not only white space, a single clean line with exactly one sentence, opening on the sofa and closing on the admission.
+`main.py` uses only the Python standard library and behaves identically on every run. It screens the sentence against the contest gate first — between 1 and 200 characters, valid UTF-8, never whitespace alone, a single line holding a single sentence — then writes the bytes to `/output/entry.txt` with no trailing newline and reads them back to confirm nothing drifted. Set `MAKEFUN_OUTPUT_DIR` to send the file somewhere else while testing.
 
 ```sh
 python3 main.py
 cat /output/entry.txt
 ```
 
-## Files
+## What's in here
 
-- `main.py` — the entry program
-- `LICENSE` — MIT
-- `.makefun/owner.json` — entry wallet
+- `main.py` — screens the sentence and writes the entry file
+- `LICENSE` — MIT terms
+- `.makefun/owner.json` — the wallet attached to this entry
